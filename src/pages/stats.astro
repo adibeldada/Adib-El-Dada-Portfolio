@@ -368,7 +368,7 @@ const personTotals = personData && {
 		{
 			!setUp && (
 				<section class="card gate">
-					<h1>stats</h1>
+					<h1>Stats</h1>
 					<p>
 						This isn't set up yet. It needs the stats database and the <code>STATS_PASSWORD</code> secret: see "visitor stats" in the README.
 					</p>
@@ -379,7 +379,7 @@ const personTotals = personData && {
 		{
 			setUp && !owner && (
 				<form class="card gate" method="post" action="/stats">
-					<h1>stats</h1>
+					<h1>Stats</h1>
 					<label for="password">password</label>
 					<input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
 					{error && (
@@ -452,7 +452,7 @@ const personTotals = personData && {
 							<section class="card wide visit">
 								<div class="visit-head">
 									<h2>
-										visit {personData.visits.length - n} · {when(v.started)}
+										Visit {personData.visits.length - n} · {when(v.started)}
 										<span class="muted"> {theirTime(v.started, v.timezone)}</span>
 									</h2>
 									<p class="muted">
@@ -480,7 +480,7 @@ const personTotals = personData && {
 										))}
 									</p>
 								)}
-								<h3>what they did</h3>
+								<h3>What they did</h3>
 								{list.length ? (
 									<ol class="timeline">
 										{list.map((e, i) => {
@@ -512,7 +512,7 @@ const personTotals = personData && {
 				<>
 					<header class="top">
 						<div>
-							<h1>stats</h1>
+							<h1>Stats</h1>
 							<p class="muted">times are Toronto time · your own visits aren't counted while you're logged in</p>
 						</div>
 						<nav class="ranges" aria-label="time range">
@@ -556,7 +556,7 @@ const personTotals = personData && {
 					</section>
 
 					<section class="card wide">
-						<h2>people, most recent first</h2>
+						<h2>People, most recent first</h2>
 						<p class="muted">pick someone to see each of their visits and where they went</p>
 						{data.people.length ? (
 							<ul class="people">
@@ -610,7 +610,7 @@ const personTotals = personData && {
 					</section>
 
 					<section class="card wide">
-						<h2>visits</h2>
+						<h2>Visits</h2>
 						<div class="columns" style={`--n: ${data.buckets.length}`} role="img" aria-label="visits over time">
 							{data.buckets.map((b) => (
 								<span class="column" tabindex="0" data-tip={`${b.label}: ${plural(b.visits, 'visit')}`}>
@@ -627,7 +627,7 @@ const personTotals = personData && {
 
 					<div class="grid">
 						<section class="card">
-							<h2>what they clicked</h2>
+							<h2>What they clicked</h2>
 							{data.clicks.length ? (
 								<table>
 									<thead>
@@ -657,7 +657,7 @@ const personTotals = personData && {
 						</section>
 
 						<section class="card">
-							<h2>where they are</h2>
+							<h2>Where they are</h2>
 							<p class="muted">from their internet connection, so it's approximate (a VPN or work network can move it)</p>
 							<table>
 								<thead>
@@ -678,7 +678,7 @@ const personTotals = personData && {
 						</section>
 
 						<section class="card">
-							<h2>their network</h2>
+							<h2>Their network</h2>
 							<p class="muted">who runs their internet: usually an ISP, sometimes a school or a company</p>
 							<table>
 								<tbody>
@@ -693,7 +693,7 @@ const personTotals = personData && {
 						</section>
 
 						<section class="card">
-							<h2>where they came from</h2>
+							<h2>Where they came from</h2>
 							<table>
 								<tbody>
 									{data.referrers.map((r) => (

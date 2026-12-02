@@ -1,6 +1,15 @@
 ---
-// the card that shows up next to a stop on the map: what the project is, its live demo
-// (goes in the slot), and what i did on it. the text comes from data/projects.ts
+// the card that shows up next to a stop on the map. the text comes from data/projects.ts.
+// two kinds:
+//   latest (the newest stops): a bigger card laid out as a mini case study, with its media on top:
+//     problem → what i built → one key decision → result → a few bullets → stack → links
+//   compact (the older stops): name, tagline, one result line, stack and links, with the media, the
+//     description and the bullets folded away behind "show details"
+// the media slot shows the first that exists: the project's video, its screenshot, or its live demo
+// (passed in the slot). a video or screenshot that isn't in /public yet is skipped, so it's safe to
+// point at one before adding the file
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import Icon from './Icon.astro';
 import type { Project } from '../data/projects';
 import { textOn } from '../scripts/color';
@@ -8,17 +17,32 @@ import { textOn } from '../scripts/color';
 interface Props {
 	project: Project;
 	number: number;
+	latest?: boolean;
 }
-const { project, number } = Astro.props;
-// a live demo if one got passed in, otherwise a screenshot if there is one, otherwise neither
-const hasDemo = Astro.slots.has('default');
-// a card with up to 3 points shows them all (folding away just one isn't worth a button)
-const SHOWN = project.mine.length > 3 ? 2 : project.mine.length;
-const more = project.mine.slice(SHOWN);
+const { project, number, latest = false } = Astro.props;
+
+const inPublic = (file?: string) => !!file && existsSync(join(process.cwd(), 'public', file));
+const video = inPublic(project.video) ? project.video : undefined;
+const image = !video && inPublic(project.image) ? project.image : undefined;
+const hasDemo = !video && !image && Astro.slots.has('default');
+const hasMedia = Boolean(video || image || hasDemo);
+
+const caseStudy = [
+	['Problem', project.problem],
+	['What I built', project.built],
+	['Key decision', project.decision],
+	['Result', project.result],
+].filter((row): row is [string, string] => Boolean(row[1]));
 ---
 
-<article class="card" style={`--c1: ${project.icon[0]}; --c2: ${project.icon[1]}; --on-c1: ${textOn(project.icon[0])}`}>
-	<p class="stop"><span class="num">{number}</span>stop {number} · {project.when}</p>
+<article
+	class:list={['card', latest ? 'latest' : 'compact']}
+	style={`--c1: ${project.icon[0]}; --c2: ${project.icon[1]}; --on-c1: ${textOn(project.icon[0])}`}
+>
+	<p class="stop">
+		<span class="num">{number}</span>stop {number} · {project.when}
+		{latest && <span class="tag">latest</span>}
+	</p>
 	<h2>
 		{project.name}
 		{project.status && <span class="status">{project.status}</span>}
@@ -39,46 +63,44 @@ const more = project.mine.slice(SHOWN);
 		{project.team ? `built with ${project.team}` : 'solo project'}
 		{project.award && !project.win && <span class="award">{project.award}</span>}
 	</p>
-	{
-		project.working && (
-			<p class="working">
-				<b>working now:</b> {project.working}
-			</p>
-		)
-	}
 
-	{hasDemo && <div class="demo"><slot /></div>}
-	{!hasDemo && project.image && <img class="demo shot" src={project.image} alt={`${project.name} screenshot`} loading="lazy" />}
-
-	<p class="about">{project.about}</p>
-	<h3>what i did</h3>
-	{/* the first two points show, the rest fold away behind "more", so a card stays quick to read
-	    while you walk the trail. (put the strongest points first in projects.ts) */}
-	<ul class="mine">
-		{project.mine.slice(0, SHOWN).map((line) => <li>{line}</li>)}
-	</ul>
 	{
-		more.length > 0 && (
-			<details class="more">
-				<summary data-track={`more of what i did on ${project.name}`}>
-					<span class="open">{more.length} more</span>
-					<span class="close">show less</span>
-				</summary>
+		latest ? (
+			<>
+				{video && (
+					<video class="media clip" src={video} muted loop playsinline preload="metadata" aria-label={`${project.name} in action`} data-clip />
+				)}
+				{image && <img class="media shot" src={image} alt={`${project.name} screenshot`} loading="lazy" />}
+				{hasDemo && (
+					<div class="media">
+						<slot />
+					</div>
+				)}
+				<dl class="case">
+					{caseStudy.map(([label, text]) => (
+						<div class:list={[{ result: label === 'Result' }]}>
+							<dt>{label}</dt>
+							<dd>{text}</dd>
+						</div>
+					))}
+				</dl>
+				<h3>What I did</h3>
 				<ul class="mine">
-					{more.map((line) => (
+					{project.mine.map((line) => (
 						<li>{line}</li>
 					))}
 				</ul>
-			</details>
+				{project.next && (
+					<p class="next">
+						<b>next up:</b> {project.next}
+					</p>
+				)}
+			</>
+		) : (
+			<p class="result">{project.result}</p>
 		)
 	}
-	{
-		project.next && (
-			<p class="next">
-				<b>next up:</b> {project.next}
-			</p>
-		)
-	}
+
 	<p class="stack">{project.stack.join(', ')}</p>
 	<p class="links">
 		{
@@ -92,8 +114,60 @@ const more = project.mine.slice(SHOWN);
 			code <Icon name="arrow" />
 		</a>
 	</p>
+
+	{
+		!latest && (
+			<details class="more">
+				{/* one label that swaps between "show details" and "hide details" (see the script below), so
+				    only one is ever on screen or read out */}
+				<summary data-track={`details: ${project.name}`}>
+					<span data-more-label>show details</span>
+				</summary>
+				{video && <video class="media clip" src={video} muted loop playsinline preload="metadata" aria-label={`${project.name} in action`} data-clip />}
+				{image && <img class="media shot" src={image} alt={`${project.name} screenshot`} loading="lazy" />}
+				{hasDemo && (
+					<div class="media">
+						<slot />
+					</div>
+				)}
+				{project.about && <p class:list={['about', { first: !hasMedia }]}>{project.about}</p>}
+				<h3>What I did</h3>
+				<ul class="mine">
+					{project.mine.map((line) => (
+						<li>{line}</li>
+					))}
+				</ul>
+				{project.next && (
+					<p class="next">
+						<b>next up:</b> {project.next}
+					</p>
+				)}
+			</details>
+		)
+	}
 	{project.note && <p class="note">{project.note}</p>}
 </article>
+
+<script>
+	import { whileVisible } from '../scripts/visible';
+
+	// "show details" ↔ "hide details": one label, its text swapped when the card opens or closes
+	for (const details of document.querySelectorAll<HTMLDetailsElement>('details.more')) {
+		const label = details.querySelector<HTMLElement>('[data-more-label]');
+		if (!label) continue;
+		const sync = () => (label.textContent = details.open ? 'hide details' : 'show details');
+		details.addEventListener('toggle', sync);
+		sync();
+	}
+
+	// the looping clips only play while they're on screen, so they cost nothing the rest of the time
+	for (const clip of document.querySelectorAll<HTMLVideoElement>('[data-clip]')) {
+		whileVisible(clip, {
+			start: () => void clip.play().catch(() => {}),
+			stop: () => clip.pause(),
+		});
+	}
+</script>
 
 <style>
 	.card {
@@ -105,6 +179,12 @@ const more = project.mine.slice(SHOWN);
 		background: color-mix(in oklab, var(--card) 96%, transparent);
 		box-shadow: var(--lift);
 		pointer-events: auto;
+	}
+	/* the newest stops are a little bigger, so the top of the trail feels like the peak */
+	.card.latest {
+		width: min(520px, 100%);
+		padding: 28px;
+		border-color: color-mix(in oklab, var(--c1) 35%, var(--line));
 	}
 
 	.stop {
@@ -127,10 +207,22 @@ const more = project.mine.slice(SHOWN);
 		font-size: 12px;
 		font-weight: 800;
 	}
+	.tag {
+		padding: 1px 8px;
+		border-radius: 99px;
+		background: color-mix(in oklab, var(--accent) 12%, transparent);
+		color: var(--accent);
+		font-size: 12px;
+		font-weight: 800;
+		letter-spacing: 0.02em;
+	}
 	h2 {
 		margin-top: 12px;
 		font: 800 clamp(30px, 3.4vw, 40px) / 1 var(--font-display);
 		letter-spacing: -0.035em;
+	}
+	.latest h2 {
+		font-size: clamp(34px, 3.8vw, 46px);
 	}
 	/* "in progress", scribbled next to the name */
 	.status {
@@ -188,33 +280,69 @@ const more = project.mine.slice(SHOWN);
 		color: var(--ink);
 		font-weight: 700;
 	}
-	/* what already works on an in-progress project */
-	.working {
-		margin-top: 12px;
-		padding: 10px 12px;
-		border-radius: 6px;
-		background: var(--fill);
-		font-size: 14px;
-		line-height: 1.5;
-	}
 
-	.demo {
+	/* the media slot: a looping clip, a screenshot, or a live demo */
+	.media {
+		display: block;
 		margin: 20px -8px 0;
 		border-radius: calc(var(--radius) - 2px);
 		overflow: hidden;
 		border: 1px solid var(--line);
 		background: color-mix(in oklab, var(--c1) 7%, var(--card));
 	}
+	.clip,
 	.shot {
-		display: block;
 		width: calc(100% + 16px);
 		height: auto;
 	}
 
-	.about {
+	/* the case study: four short rows, the result one stands out */
+	.case {
+		display: grid;
+		gap: 12px;
 		margin-top: 20px;
+	}
+	.case dt {
+		font-size: 12px;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ink-2);
+	}
+	.case dd {
+		margin-top: 2px;
+		font-size: 15.5px;
+		line-height: 1.55;
+	}
+	.case .result {
+		padding: 10px 12px;
+		border-radius: 8px;
+		background: color-mix(in oklab, var(--c1) 10%, var(--card));
+	}
+	.case .result dt {
+		color: var(--ink);
+	}
+	.case .result dd {
+		font-weight: 650;
+	}
+
+	/* the older stops' one result line */
+	.result {
+		margin-top: 14px;
+		padding-left: 12px;
+		border-left: 3px solid var(--c1);
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 1.5;
+	}
+
+	.about {
+		margin-top: 18px;
 		font-size: 15.5px;
 		line-height: 1.6;
+	}
+	.about.first {
+		margin-top: 4px;
 	}
 	h3 {
 		margin: 20px 0 8px;
@@ -243,15 +371,16 @@ const more = project.mine.slice(SHOWN);
 		border-radius: 2px;
 		background: var(--c1);
 	}
-	/* the rest of "what i did", folded away */
+
+	/* "show details": the older stops' media, description and bullets, folded away */
 	.more {
-		margin-top: 8px;
+		margin-top: 16px;
 	}
 	.more summary {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		padding: 4px 10px;
+		padding: 5px 12px;
 		border-radius: 99px;
 		border: 1px solid var(--line);
 		font-size: 13px;
@@ -284,16 +413,10 @@ const more = project.mine.slice(SHOWN);
 		border-color: var(--c1);
 		color: var(--ink);
 	}
-	.more .close,
-	.more[open] .open {
-		display: none;
-	}
-	.more[open] .close {
-		display: inline;
-	}
 	.more[open] summary {
-		margin-bottom: 10px;
+		margin-bottom: 6px;
 	}
+
 	.next {
 		margin-top: 14px;
 		font-size: 14.5px;
@@ -329,10 +452,11 @@ const more = project.mine.slice(SHOWN);
 	}
 
 	@media (max-width: 560px) {
-		.card {
+		.card,
+		.card.latest {
 			padding: 20px;
 		}
-		.demo {
+		.media {
 			margin-inline: -6px;
 		}
 	}

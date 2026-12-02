@@ -99,17 +99,21 @@ Everything about a project lives in **`src/data/projects.ts`**. Add an object to
 	context: 'Hackathon or course name',
 	when: 'Oct 2026',                 // shown exactly as written
 	icon: ['#10b981', '#6ee7b7'],     // two accent colors. the first one is its pin on the map
-	about: 'Two sentences: what it is and the problem it solves.',
-	mine: ['What I built.', 'Another thing I did.'], // the "what i did" bullets. with more than 3, the first two show and the rest fold behind "more", so put the strongest first
+	result: 'One line of results, with numbers.', // every card shows it
+	problem: 'One sentence: the problem.',   // the next three are for the newest stops' case study
+	built: 'One sentence: what I built.',
+	decision: 'One sentence: one key decision.',
+	about: 'A few sentences on what it is.', // older stops show it under "show details"
+	mine: ['I built...', 'I also...'], // the "What I did" bullets. on the newest stops, 4 short ones at most
 	stack: ['TypeScript', 'React'],   // listed on one line under the bullets
 	team: 'my team at Hack the North', // optional: shown as "built with ...". leave it out and it says "solo project"
 	github: 'https://github.com/adibeldada/my-project',
 	demo: 'https://my-project.vercel.app', // optional: leave it out if there's no live version
+	video: '/projects/myproject.mp4', // optional: a short looping clip for the card (see below)
 	image: '/projects/myproject.png', // optional: a screenshot (see below)
 	award: '2nd place',               // optional
 	win: '1st place',                 // optional, for a win: a gold trophy on its card, featured card and map label
 	status: 'in progress',            // optional: scribbled next to the name. delete it once it's done
-	working: 'What already works.',  // optional, for in-progress projects: shown as "working now: ..." on the card
 	next: 'What comes next.',         // optional: shown as "next up: ..." under the bullets
 	highlight: 'One short line of proof.', // optional: the proof line on its featured card
 	note: 'Small print.',             // optional: tiny text at the bottom of the card (like a data licence)
@@ -117,11 +121,12 @@ Everything about a project lives in **`src/data/projects.ts`**. Add an object to
 },
 ```
 
-- **Featured:** the three cards under the intro are the `featured` list near the bottom of `projects.ts` (project ids, in the order shown). Each card shows the project's tagline, its `highlight` line (or where and when it was built), "solo" / "in progress" badges, and a "live demo" link if it has a `demo`.
-- **Order:** the order of the list is the order of the stops, on the trail and on the page. Finished projects go oldest to newest, then the ones still in progress come last (they're where I am now, so they sit right below the summit, next to the "you are here" cursor). So a newly finished project goes just before the in-progress ones, and a new in-progress one goes at the end. When an in-progress project is done, it can stay where it is.
+- **Featured:** the three cards under the intro are the `featured` list near the bottom of `projects.ts` (project ids, in the order shown). Each card shows the project's tagline, its `highlight` line (or where and when it was built), "solo" / "in progress" badges, and a "live" link if it has a `demo`.
+- **Order:** the order of the list is the order of the stops, on the trail and on the page: oldest at the trailhead, newest at the summit. A new project goes at the end.
+- **Latest vs. older stops:** the newest 3 (`LATEST` in `projects.ts`) get a bigger card with a "latest" label, laid out as a mini case study: problem, what I built, key decision, result, then the bullets. The older stops are compact: name, tagline, result line, stack and links, with the media, the description and the bullets behind "show details". "skip to my latest work" at the trailhead jumps to the newest stop.
 - **Where it goes on the map:** run `npm run dev`, open `localhost:4321/?debug`, click the land where you want the stop, and paste what it copies (`map: { x: ..., z: ... }`). The trail curves to it on its own. Put each new stop further along the trail than the one before it. Right now there's room on the mountain between RouteScore and the summit, around `x` -2.9 to -3.3 and `z` -2.15 to -2.3. After that the summit needs to move further along: it's `SUMMIT` in `src/map/terrain.ts`.
 - **If the trail cuts a strange corner** on the way to the new stop, give it bend points to pass through first: `map: { x: -3.1, z: -2.2, via: [[-2.6, -2.1]] }` (the other projects in the file have examples).
-- **An image:** put the file in `public/projects/` (make the folder the first time) and set `image: '/projects/myproject.png'`. It shows on the card when the project has no live demo.
+- **A video or an image:** put the file in `public/projects/` and set `video: '/projects/myproject.mp4'` or `image: '/projects/myproject.png'`. The card's media slot shows the first that exists: the video (a short muted loop that only plays while it's on screen), then the screenshot, then the live demo. A file that isn't there yet is skipped, so you can set the path first and add the file later.
 - **A live demo** (optional, more work): copy one of the files in `src/components/demos/` as a starting point, then add it to the `demos` list near the top of `src/pages/index.astro`. A project without a demo looks the same, just with its screenshot or only the text.
 
 ### adding to the 3D world
@@ -210,7 +215,7 @@ Then commit and push the `wrangler.json` change. To change the password later, r
 
 The "résumé" links (top right, and in the say-hi card) open `public/Adib_ElDada_Resume.pdf` in a new tab to read, and the arrow next to each one downloads it.
 
-It's a one-page version made from `resume/resume.html` (laid out like the Jake's Resume template). To change it, edit that file, open it in Chrome, Print → Save as PDF with Margins "None" and "Background graphics" ticked, and save it over `public/Adib_ElDada_Resume.pdf`, keeping the same name. Check it's still one page. You can also just replace the PDF with any other one (same name).
+To update it, save the new PDF over `public/Adib_ElDada_Resume.pdf`, keeping the same name. (`resume/resume.html` is an older HTML version of it and is out of date: the current résumé is made separately.)
 
 ## running it
 

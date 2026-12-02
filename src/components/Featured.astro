@@ -15,7 +15,7 @@ const picks = featured.map((id) => {
 ---
 
 <section class="featured" aria-labelledby="featured-title">
-	<h2 id="featured-title">featured</h2>
+	<h2 id="featured-title">Featured</h2>
 	<ul>
 		{
 			picks.map(({ project, number }) => (
@@ -43,9 +43,12 @@ const picks = featured.map((id) => {
 						{project.highlight ?? `${project.context} · ${project.when}`}
 						{
 							project.demo && (
-								<a class="demo" href={project.demo} target="_blank" rel="noopener noreferrer">
-									live demo ↗
-								</a>
+								<>
+									{' · '}
+									<a class="demo" href={project.demo} target="_blank" rel="noopener noreferrer" aria-label={`${project.name}, live`}>
+										live ↗
+									</a>
+								</>
 							)
 						}
 					</p>

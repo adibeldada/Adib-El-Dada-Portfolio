@@ -15,8 +15,8 @@ import BridgeAidDemo from '../components/demos/BridgeAidDemo.astro';
 import CatanDemo from '../components/demos/CatanDemo.astro';
 import AnattackDemo from '../components/demos/AnattackDemo.astro';
 import NovaDemo from '../components/demos/NovaDemo.astro';
-import { projects } from '../data/projects';
-import { profile, education, experience, competitions, skills } from '../data/profile';
+import { projects, LATEST } from '../data/projects';
+import { profile, education, experience, competitions, openSource, skills } from '../data/profile';
 
 // which live demo goes with which project. a project doesn't need one: leave it out
 // and its card just shows its screenshot (or nothing)
@@ -35,6 +35,8 @@ const demos: Record<string, typeof TriageFlowDemo | undefined> = {
 	<header class="top">
 		<a class="wordmark" href="#top">adib<span class="rest"> el dada</span></a>
 		<div class="actions">
+			{/* email and résumé live up here and in "say hi" at the bottom, nowhere else */}
+			<a class="mail" href={`mailto:${profile.email}`}>email</a>
 			<span class="resume">
 				<a href={profile.resumePdf} target="_blank" rel="noopener">résumé</a>
 				<a href={profile.resumePdf} download="Adib_El_Dada_Resume.pdf" aria-label="download my résumé" title="download"><Icon name="download" /></a>
@@ -48,21 +50,19 @@ const demos: Record<string, typeof TriageFlowDemo | undefined> = {
 			<div class="intro-copy">
 				<h1>Adib El Dada</h1>
 				<p class="where">
-					{/* non-breaking spaces inside each item, so a narrow screen only wraps between them */}
-					{[education.school, profile.location, profile.status].map((item) => item.replaceAll(' ', ' ')).join(' · ')}
+					{/* non-breaking spaces (and hyphens, for "co-op") inside each item, so a narrow screen only wraps between them */}
+					{[education.school, profile.location, profile.status].map((item) => item.replaceAll(' ', ' ').replaceAll('-', '‑')).join(' · ')}
 					<VisitorCount />
 				</p>
-				<p class="lede">Third-year Software Engineering &amp; Management student at McMaster, looking for a co-op starting May 2027.</p>
+				<p class="lede">Third-year Software Engineering &amp; Management student at McMaster.</p>
 				<p class="lede map-only">
-					I build things that help people, usually people I know. This map is my trail so far. Every stop is something I built, most
-					of them with a team.
+					I build things that help people, usually people I know. This map is my trail so far, and every stop is something I built.
 				</p>
 				<p class="cta">
 					<a class="go" href="#about">walk the trail <span aria-hidden="true">↓</span></a>
 					<span class="elsewhere">
 						<a href={profile.github} target="_blank" rel="noopener noreferrer">github</a>
 						<a href={profile.linkedin} target="_blank" rel="noopener noreferrer">linkedin</a>
-						<a href={`mailto:${profile.email}`}>email</a>
 					</span>
 				</p>
 				<Featured />
@@ -75,10 +75,7 @@ const demos: Record<string, typeof TriageFlowDemo | undefined> = {
 				<p class="kicker">the trailhead · about me</p>
 				<h2>Hey, I'm Adib.</h2>
 				<p>
-					I'm in third year of Software Engineering &amp; Management at McMaster, and I'm looking for a co-op starting May 2027.
-				</p>
-				<p>
-					I'm really into backend work, data analysis and AI. I like the parts of an app most people never see: the servers, the
+					I study Software Engineering &amp; Management at McMaster, and I'm really into backend work, data analysis and AI. I like the parts of an app most people never see: the servers, the
 					databases and the logic that make everything work. I also like digging into data to find out what's actually going on, and
 					figuring out where AI can make something faster or easier for the person using it.
 				</p>
@@ -89,20 +86,23 @@ const demos: Record<string, typeof TriageFlowDemo | undefined> = {
 				<p>That's the bar for me: if something I build helps even one person, I'm satisfied.</p>
 				<p>Here's what I've built so far.</p>
 				<p class="note">the trail starts here ↓</p>
+				<a class="skip" href={`#${projects.at(-1)!.id}`}>skip to my latest work ↑</a>
 			</article>
 		</section>
 
 		{
 			projects.map((project, i) => {
 				const Demo = demos[project.id];
+				// the newest few stops get the bigger "latest" card
+				const latest = i >= projects.length - LATEST;
 				return (
 					<section class="step stop" id={project.id} data-shot={project.id}>
 						{Demo ? (
-							<StopCard project={project} number={i + 1}>
+							<StopCard project={project} number={i + 1} latest={latest}>
 								<Demo />
 							</StopCard>
 						) : (
-							<StopCard project={project} number={i + 1} />
+							<StopCard project={project} number={i + 1} latest={latest} />
 						)}
 					</section>
 				);
@@ -118,13 +118,7 @@ const demos: Record<string, typeof TriageFlowDemo | undefined> = {
 					that never came on time, friends tired of practising alone, ER patients answering the same questions over and over, people
 					trying to find good information in an emergency. I want to keep building things like that.
 				</p>
-
-				<h3>the team part</h3>
-				<p>
-					Most stops on this map were team projects, and the wins were team wins. I like splitting up the work, going back and forth
-					on the design, and sorting out the parts nobody planned for together.
-				</p>
-				<p class="note">hiring for a May 2027 co-op? say hi ↓</p>
+				<p class="note">hiring? say hi ↓</p>
 
 				<dl class="facts">
 					<div>
@@ -165,6 +159,24 @@ const demos: Record<string, typeof TriageFlowDemo | undefined> = {
 						</dd>
 					</div>
 					<div>
+						<dt>open source</dt>
+						<dd>
+							{
+								openSource.map((o) => (
+									<p>
+										<b>
+											<a href={o.url} target="_blank" rel="noopener noreferrer">
+												{o.name}
+											</a>
+										</b>{' '}
+										<span class="when">{o.when}</span>
+										<span class="sub">{o.what}</span>
+									</p>
+								))
+							}
+						</dd>
+					</div>
+					<div>
 						<dt>skills</dt>
 						<dd><p class="sub">{skills.join(' · ')}</p></dd>
 					</div>
@@ -174,8 +186,8 @@ const demos: Record<string, typeof TriageFlowDemo | undefined> = {
 
 		<section class="step end" id="contact" data-shot="contact">
 			<div class="card contact">
-				<h2>say hi</h2>
-				<p>I'm looking for a co-op starting May 2027. If you're hiring, building something that helps people, or just want to talk, email me.</p>
+				<h2>Say hi</h2>
+				<p>If you're hiring, building something that helps people, or just want to talk, email me.</p>
 				<a class="email" href={`mailto:${profile.email}`}>{profile.email} <Icon name="arrow" /></a>
 				<p class="elsewhere">
 					<a href={profile.github} target="_blank" rel="noopener noreferrer">github</a>
@@ -229,6 +241,21 @@ const demos: Record<string, typeof TriageFlowDemo | undefined> = {
 		display: flex;
 		align-items: center;
 		gap: 10px;
+	}
+	/* "email", in the same pill style as the résumé next to it */
+	.mail {
+		display: inline-flex;
+		align-items: center;
+		padding: 8px 12px;
+		border-radius: 8px;
+		border: 1px solid var(--line);
+		background: color-mix(in oklab, var(--card) 80%, transparent);
+		font-size: 14px;
+		font-weight: 650;
+		text-decoration: none;
+	}
+	.mail:hover {
+		border-color: var(--ink-2);
 	}
 	/* the résumé: "résumé" opens it in a new tab to read, the arrow next to it downloads it */
 	.resume {
@@ -437,6 +464,15 @@ const demos: Record<string, typeof TriageFlowDemo | undefined> = {
 		font: 600 24px var(--font-hand);
 		color: var(--accent);
 		rotate: -1.5deg;
+	}
+	/* "skip to my latest work": for anyone short on time, straight to the newest stop */
+	.skip {
+		display: inline-block;
+		margin-top: 10px;
+		font-size: 14px;
+		font-weight: 700;
+		text-decoration-color: var(--accent);
+		text-underline-offset: 3px;
 	}
 	.facts {
 		margin-top: 22px;
