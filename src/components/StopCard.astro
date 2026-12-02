@@ -125,7 +125,8 @@ const caseStudy = [
 		{
 			project.demo && (
 				<a href={project.demo} target="_blank" rel="noopener noreferrer">
-					live demo <Icon name="arrow" />
+					{/* the site's address itself, like routescore.adibeldada.com, so people see where it goes */}
+					{new URL(project.demo).hostname} <Icon name="arrow" />
 				</a>
 			)
 		}
@@ -494,7 +495,8 @@ const caseStudy = [
 	}
 	.links {
 		display: flex;
-		gap: 18px;
+		flex-wrap: wrap;
+		gap: 10px 18px;
 		margin-top: 16px;
 	}
 	.links a {
