@@ -95,6 +95,25 @@ const caseStudy = [
 						<b>next up:</b> {project.next}
 					</p>
 				)}
+				{project.howItWorks && (
+					<details class="more read">
+						<summary data-track={`read more: ${project.name}`}>
+							<span data-more-label data-closed="read more" data-open="read less">
+								read more
+							</span>
+						</summary>
+						<div class="dive">
+							{project.howItWorks.map((section) => (
+								<section>
+									<h4>{section.title}</h4>
+									{section.text.map((para) => (
+										<p>{para}</p>
+									))}
+								</section>
+							))}
+						</div>
+					</details>
+				)}
 			</>
 		) : (
 			<p class="result">{project.result}</p>
@@ -121,7 +140,9 @@ const caseStudy = [
 				{/* one label that swaps between "show details" and "hide details" (see the script below), so
 				    only one is ever on screen or read out */}
 				<summary data-track={`details: ${project.name}`}>
-					<span data-more-label>show details</span>
+					<span data-more-label data-closed="show details" data-open="hide details">
+						show details
+					</span>
 				</summary>
 				{video && <video class="media clip" src={video} muted loop playsinline preload="metadata" aria-label={`${project.name} in action`} data-clip />}
 				{image && <img class="media shot" src={image} alt={`${project.name} screenshot`} loading="lazy" />}
@@ -142,6 +163,18 @@ const caseStudy = [
 						<b>next up:</b> {project.next}
 					</p>
 				)}
+				{project.howItWorks && (
+					<div class="dive">
+						{project.howItWorks.map((section) => (
+							<section>
+								<h4>{section.title}</h4>
+								{section.text.map((para) => (
+									<p>{para}</p>
+								))}
+							</section>
+						))}
+					</div>
+				)}
 			</details>
 		)
 	}
@@ -151,11 +184,12 @@ const caseStudy = [
 <script>
 	import { whileVisible } from '../scripts/visible';
 
-	// "show details" ↔ "hide details": one label, its text swapped when the card opens or closes
+	// "show details" ↔ "hide details", "read more" ↔ "read less": one label each, its text swapped
+	// when the section opens or closes (the two texts are on the label as data-closed / data-open)
 	for (const details of document.querySelectorAll<HTMLDetailsElement>('details.more')) {
-		const label = details.querySelector<HTMLElement>('[data-more-label]');
+		const label = details.querySelector<HTMLElement>(':scope > summary [data-more-label]');
 		if (!label) continue;
-		const sync = () => (label.textContent = details.open ? 'hide details' : 'show details');
+		const sync = () => (label.textContent = (details.open ? label.dataset.open : label.dataset.closed) ?? '');
 		details.addEventListener('toggle', sync);
 		sync();
 	}
@@ -415,6 +449,31 @@ const caseStudy = [
 	}
 	.more[open] summary {
 		margin-bottom: 6px;
+	}
+
+	/* "read more" / "how it works": a few short sections, each with a small heading */
+	.dive {
+		display: grid;
+		gap: 16px;
+		margin-top: 14px;
+	}
+	.compact .dive {
+		margin-top: 20px;
+	}
+	.dive h4 {
+		font-size: 15px;
+		font-weight: 800;
+	}
+	.dive p {
+		margin-top: 6px;
+		font-size: 15px;
+		line-height: 1.6;
+	}
+	.read {
+		margin-top: 18px;
+	}
+	.read[open] {
+		padding-top: 2px;
 	}
 
 	.next {
